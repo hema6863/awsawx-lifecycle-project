@@ -1,0 +1,26 @@
+---
+- name: Install Apache Web Server
+  hosts: webservers
+  become: yes
+
+  tasks:
+
+    - name: Install Apache
+      ansible.builtin.dnf:
+        name: httpd
+        state: present
+
+    - name: Start Apache Service
+      ansible.builtin.service:
+        name: httpd
+        state: started
+        enabled: yes
+
+    - name: Check Apache Status
+      ansible.builtin.command: systemctl is-active httpd
+      register: apache_status
+      changed_when: false
+
+    - name: Display Apache Status
+      ansible.builtin.debug:
+        msg: "Apache is {{ apache_status.stdout }}"
